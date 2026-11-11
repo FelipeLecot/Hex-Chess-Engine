@@ -1,0 +1,6 @@
+# Build output
+hex_chess_engine
+hex_chess_engine.exe
+*.dSYM/
+*.o
+*.a

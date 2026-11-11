@@ -17,6 +17,11 @@ make
 ./hex_chess_engine
 ```
 
+The code is portable C11 and builds with both GCC and Clang. On macOS, `make`
+uses `gcc`, which is a shim for Apple Clang, so the Xcode Command Line Tools
+must be installed first (`xcode-select --install`). The build uses no
+platform-specific headers and needs no extra libraries.
+
 The engine reads UCI commands from stdin and writes responses to stdout. A typical session:
 
 ```

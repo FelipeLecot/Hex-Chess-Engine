@@ -172,6 +172,7 @@ static bool insufficientMaterial(Board board) {
 // ── game result ───────────────────────────────────────────────────────────────
 
 int result(Board board, Move legal[], int count) {
+    (void)legal; // kept in the signature so callers can pass the move list
     if (insufficientMaterial(board)) return DRAW;
     if (count > 0) return UN_DETERMINED;
 

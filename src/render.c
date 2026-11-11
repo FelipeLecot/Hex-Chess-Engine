@@ -39,7 +39,7 @@ static bool cellAt(int vr, int vc, int *out_idx) {
 }
 
 static char pieceChar(Board board, int idx) {
-    const char syms[12] = "PNBRQKpnbrqk";
+    const char syms[13] = "PNBRQKpnbrqk";
     for (int p = 0; p < 12; p++)
         if (bbGet(*pieceBB((Board*)&board, p), idx))
             return syms[p];
