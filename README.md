@@ -122,3 +122,9 @@ Chess engine techniques (adapted for hex):
 - https://github.com/Sopel97/FatTitz
 - https://github.com/abhigyan7/chess
 - https://github.com/kz04px/Baislicka
+
+## License
+
+GNU General Public License v3.0, version 3 only (`GPL-3.0-only`). See
+[`LICENSE`](LICENSE) for the full text and [`NOTICE`](NOTICE) for the copyright
+notice.

@@ -5,6 +5,10 @@ tags named `engine-v<major>.<minor>.<patch>` and follow semantic versioning for
 the engine's public surface (UCI commands, move/FEN notation, and the C API used
 by platform wrappers).
 
+## engine-v1.1.0
+
+Relicense the engine from MIT to GNU GPL version 3 only (`GPL-3.0-only`).
+
 ## engine-v1.0.0
 
 First tagged engine release.
