@@ -7,6 +7,17 @@
 Gliński's hexagonal chess engine written in C with UCI protocol support. Plays on a 91-cell hexagonal board using cube coordinates, 128-bit bitboards, and per-ray attack tables.
 
 
+## Releases and versioning
+
+This repository is the canonical source for the hex engine core. Released
+versions are annotated git tags named `engine-v<major>.<minor>.<patch>`, and the
+matching version is stored in `VERSION`. See `CHANGELOG.md` for the history.
+
+The `cursed-chess` platform consumes this core as a git submodule pinned to a
+release tag. Platform-only code (the HTTP service, JSON boundary, and
+WebAssembly bindings) lives in that repository; this repository stays limited to
+the engine core plus the UCI binary.
+
 ## How to run
 
 Standard chess GUIs (Cute Chess, Arena, etc.) use rectangular board coordinates and will not work with this engine. Interact with it directly via the UCI protocol in the terminal.
