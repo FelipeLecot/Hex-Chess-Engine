@@ -4,3 +4,5 @@ hex_chess_engine.exe
 *.dSYM/
 *.o
 *.a
+test_runner
+test_runner.exe

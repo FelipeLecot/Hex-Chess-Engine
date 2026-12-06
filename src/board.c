@@ -40,35 +40,17 @@ static void removeCapturedPiece(Board *board, int sq) {
 // ── en-passant move ───────────────────────────────────────────────────────────
 
 static void makeEnPassantMove(Board *board, Move move) {
-    // The pawn we are capturing sits on a different square than toSquare.
-    // In hex chess, white pawns move "north" (s decreases) and black "south".
-    // The captured pawn is on move.toSquare shifted one step backward.
-    // We store epSquare as the destination of the moving pawn, and the
-    // captured pawn is found by tracing one step in the attacker's backward direction.
-    //
-    // Hex ep: the captured pawn lives one step behind the toSquare (behind the
-    // mover's direction). "North" for white is rook direction 0 (dq=1,dr=-1,ds=0)
-    // viewed from the captured pawn's side. We find the captured pawn by scanning
-    // opponent pawns adjacent to the ep square.
+    // The captured pawn is not on toSquare (the ep square). It is the pawn that
+    // just double-pushed through the ep square, so it stands one more step along
+    // its own forward direction: white pushes (0, +1, -1), black (0, -1, +1).
+    // Another enemy pawn can also touch the ep square, so the victim must come
+    // from this direction, not from a scan of the neighbours.
     Cell *to = &CELLS[move.toSquare];
-
-    // The captured pawn is on epCapturedSq: the opponent pawn adjacent to toSquare
-    // that moved two squares last turn. It was stored when the double-push happened.
-    // Rather than re-derive direction here, we walk all 6 rook neighbors of toSquare
-    // and remove the first opponent pawn we find.
-    int captureSq = -1;
+    int victimFwdR = board->turn == WHITE ? -1 : 1;
+    int captureSq = cubeToIndex(to->q, to->r + victimFwdR, to->s - victimFwdR);
     Bitboard *opPawns = board->turn ? &board->pawn_b : &board->pawn_w;
-    for (int d = 0; d < 6 && captureSq == -1; d++) {
-        int nq = to->q + ROOK_DIRS[d][0];
-        int nr = to->r + ROOK_DIRS[d][1];
-        int ns = to->s + ROOK_DIRS[d][2];
-        int ni = cubeToIndex(nq, nr, ns);
-        if (ni >= 0 && bbGet(*opPawns, ni)) {
-            captureSq = ni;
-        }
-    }
 
-    if (captureSq >= 0) {
+    if (captureSq >= 0 && bbGet(*opPawns, captureSq)) {
         int opPawnType = board->turn ? PAWN_B : PAWN_W;
         board->hash ^= PIECES[opPawnType][captureSq];
         *opPawns = bbClear(*opPawns, captureSq);

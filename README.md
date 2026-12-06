@@ -28,6 +28,11 @@ make
 ./hex_chess_engine
 ```
 
+**Test**
+```bash
+make test
+```
+
 The code is portable C11 and builds with both GCC and Clang. On macOS, `make`
 uses `gcc`, which is a shim for Apple Clang, so the Xcode Command Line Tools
 must be installed first (`xcode-select --install`). The build uses no

@@ -20,12 +20,21 @@ SOURCES = \
 	$(SRCDIR)/utils.c \
 	$(SRCDIR)/uci.c
 
+TEST_BIN = test_runner
+TEST_SOURCES = $(filter-out $(SRCDIR)/uci.c, $(SOURCES)) tests/test_en_passant.c
+
 all: $(TARGET)
 
 $(TARGET): $(SOURCES)
 	$(CC) $(CFLAGS) -o $@ $^
 
-clean:
-	rm -f $(TARGET) $(TARGET).exe
+test: $(TEST_BIN)
+	./$(TEST_BIN)
 
-.PHONY: all clean
+$(TEST_BIN): $(TEST_SOURCES)
+	$(CC) $(CFLAGS) -I$(SRCDIR) -o $@ $^
+
+clean:
+	rm -f $(TARGET) $(TARGET).exe $(TEST_BIN) $(TEST_BIN).exe
+
+.PHONY: all clean test

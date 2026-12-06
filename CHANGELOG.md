@@ -5,6 +5,20 @@ tags named `engine-v<major>.<minor>.<patch>` and follow semantic versioning for
 the engine's public surface (UCI commands, move/FEN notation, and the C API used
 by platform wrappers).
 
+## engine-v1.1.1
+
+### Fixed
+
+- En passant removed the wrong pawn when another enemy pawn also touched the
+  en-passant square. The capture scanned the six neighbours of that square and
+  took the first enemy pawn. It now removes the pawn that double-pushed, one
+  step past the en-passant square in that pawn's forward direction.
+
+### Added
+
+- `make test` builds and runs `tests/test_en_passant.c`, a regression test for
+  both colours.
+
 ## engine-v1.1.0
 
 Relicense the engine from MIT to GNU GPL version 3 only (`GPL-3.0-only`).
