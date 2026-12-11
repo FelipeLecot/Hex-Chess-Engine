@@ -7,6 +7,7 @@ typedef struct {
     int  nodesSearched;
     Move bestMove;
     int  maxDepth;
+    volatile int *stop;  /* set by the UCI front end to abort the search */
 } SearchContext;
 
 // Runs alpha-beta search to the given depth.

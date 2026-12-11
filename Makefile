@@ -1,5 +1,5 @@
 CC     = gcc
-CFLAGS = -std=c11 -Wall -Wextra -Wno-unused-parameter -O2 -g
+CFLAGS = -std=c11 -Wall -Wextra -Wno-unused-parameter -O2 -g -pthread
 SRCDIR = src
 TARGET = hex_chess_engine
 

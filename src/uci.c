@@ -3,6 +3,7 @@
 #include <string.h>
 #include <time.h>
 #include <ctype.h>
+#include <pthread.h>
 #include "board.h"
 #include "fen.h"
 #include "search.h"
@@ -58,6 +59,71 @@ static void parsePosition(const char *cmd, Board *board) {
     }
 }
 
+static volatile int g_stop;
+static pthread_t g_searchThread;
+static int g_searchRunning = 0;
+
+typedef struct {
+    Board board;
+    int maxDepth;
+    SearchContext ctx;
+} GoJob;
+
+static GoJob g_job;
+
+static void *runSearch(void *arg) {
+    (void)arg;
+    clock_t start = clock();
+    int totalNodes = 0;
+    int eval = 0;
+    Move completed;
+    memset(&completed, 0, sizeof(completed));
+    bool haveCompleted = false;
+
+    for (int depth = 1; depth <= g_job.maxDepth; depth++) {
+        g_job.ctx.stop = (depth == 1) ? NULL : &g_stop;
+        eval = search(g_job.board, depth, &g_job.ctx);
+        totalNodes += g_job.ctx.nodesSearched;
+
+        double ms = (double)(clock() - start) * 1000.0 / CLOCKS_PER_SEC;
+        char san[8] = {0};
+        moveToSan(g_job.ctx.bestMove, san);
+        printf("info depth %d time %.0f nodes %d score cp %d pv %s\n",
+               depth, ms, totalNodes, eval, san);
+        fflush(stdout);
+
+        completed = g_job.ctx.bestMove;
+        haveCompleted = true;
+
+        if (g_stop)
+            break;
+    }
+
+    if (!haveCompleted) {
+        Move legal[512];
+        Board copy = g_job.board;
+        if (legalMoves(&copy, legal) > 0)
+            completed = legal[0];
+    }
+
+    char san[8] = {0};
+    moveToSan(completed, san);
+    if (san[0])
+        printf("bestmove %s\n", san);
+    else
+        printf("bestmove 0000\n");
+    fflush(stdout);
+    return NULL;
+}
+
+static void stopSearch(void) {
+    if (!g_searchRunning)
+        return;
+    g_stop = 1;
+    pthread_join(g_searchThread, NULL);
+    g_searchRunning = 0;
+}
+
 static void parseGo(const char *cmd, Board board) {
     int maxDepth = DEFAULT_DEPTH;
     const char *p = strstr(cmd, "depth");
@@ -66,32 +132,20 @@ static void parseGo(const char *cmd, Board board) {
         while (*p == ' ') p++;
         int parsed = atoi(p);
         if (parsed > 0 && parsed <= MAX_DEPTH) maxDepth = parsed;
+    } else if (strstr(cmd, "infinite")) {
+        maxDepth = MAX_DEPTH;
     }
 
-    SearchContext ctx;
-    clock_t start = clock();
-    int eval = 0;
-    int totalNodes = 0;
+    stopSearch();
+    g_stop = 0;
+    memset(&g_job, 0, sizeof(g_job));
+    g_job.board = board;
+    g_job.maxDepth = maxDepth;
 
-    // Iterative deepening: search depth 1, 2, … maxDepth.
-    // Each completed depth warms the TT so score_moves() can order the PV move
-    // first at the next depth, dramatically increasing alpha-beta cutoffs.
-    // The overhead is ~20% extra work (geometric series dominated by last term).
-    for (int depth = 1; depth <= maxDepth; depth++) {
-        eval = search(board, depth, &ctx);
-        totalNodes += ctx.nodesSearched;
-        double ms = (double)(clock() - start) * 1000.0 / CLOCKS_PER_SEC;
-        char san[8] = {0};
-        moveToSan(ctx.bestMove, san);
-        printf("info depth %d time %.0f nodes %d score cp %d pv %s\n",
-               depth, ms, totalNodes, eval, san);
-        fflush(stdout);
-    }
-
-    char san[8] = {0};
-    moveToSan(ctx.bestMove, san);
-    printf("bestmove %s\n", san);
-    fflush(stdout);
+    if (pthread_create(&g_searchThread, NULL, runSearch, NULL) == 0)
+        g_searchRunning = 1;
+    else
+        runSearch(NULL);
 }
 
 int main(void) {
@@ -132,8 +186,10 @@ int main(void) {
         } else if (strncmp(input, "isready", 7) == 0) {
             printf("readyok\n");
         } else if (strncmp(input, "ucinewgame", 10) == 0) {
+            stopSearch();
             setFen(&board, START_HEX_FEN);
         } else if (strncmp(input, "position", 8) == 0) {
+            stopSearch();
             parsePosition(input, &board);
         } else if (strncmp(input, "go", 2) == 0) {
             parseGo(input, board);
@@ -144,7 +200,10 @@ int main(void) {
             fflush(stdout);
         } else if (strncmp(input, "display", 7) == 0) {
             renderBoard(board);
+        } else if (strncmp(input, "stop", 4) == 0) {
+            stopSearch();
         } else if (strncmp(input, "quit", 4) == 0) {
+            stopSearch();
             break;
         }
     }
